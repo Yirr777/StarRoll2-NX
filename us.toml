@@ -1095,7 +1095,11 @@ text = "{ int mp_map_scrolling_fast(void); if (mp_map_scrolling_fast()) ctx->f12
 # n64hub/mario-party-trinity-recomp#334). func_800322BC_32EBC draws the queue: each part's gSPMatrix from 0x80032790,
 # at s0, the list's next command (0x800FDBCC) already past it, with the part's place (s1, of 0x58 bytes from the
 # queue's start at 0x800F8C58) and its matrix (at 0x44), then its display list through func_800319EC_325EC, back at
-# 0x800327C4. The frame's number is at 0x800FDC98, and its display list starts at 0x800FDBD0, 0x8010116E commands long.
+# 0x800327C4. The frame's number is at 0x800FDC98, and its display list starts at 0x800FDBD0, 0x8010116E commands long,
+# or with the room of the list it was moved to (func_8002F960_30560's hook above): the engine leaves a part untagged
+# where its tag would leave less than a quarter of the list after it. Told the board's 0x1000 commands, it left the last
+# parts of Chance Time's frames untagged, the player's among them, and the frames between paired the body and the skirt
+# of a player running off with each other (n64hub/mario-party-trinity-recomp#477).
 # The same walk gives each model's data to patches/widescreen.c's widescreen_model_queued (Bowser Slots' hall carried
 # past a wide window's sides), the game's registers kept around the call.
 [[patches.hook]]
@@ -1116,7 +1120,7 @@ text = "{ void mp_model_queued(uint8_t*, int32_t, int32_t, gpr); void mp_model_q
 [[patches.hook]]
 func = "func_800322BC_32EBC"
 before_vram = 0x80032790
-text = "{ gpr mp_model_push(uint8_t*, gpr, int32_t, gpr, int32_t, gpr, int32_t); gpr queue = (gpr)(int32_t)MEM_W(0, (gpr)(int32_t)0x800F8C58); ctx->r16 = mp_model_push(rdram, ctx->r16, (int32_t)(ctx->r17 - queue) / 0x58, (gpr)(int32_t)MEM_W(0x44, ctx->r17), (int32_t)MEM_W(0, (gpr)(int32_t)0x800FDC98), (gpr)(int32_t)MEM_W(0, (gpr)(int32_t)0x800FDBD0), MEM_HU(0, (gpr)(int32_t)0x8010116E) * 8); MEM_W(0, (gpr)(int32_t)0x800FDBCC) = (int32_t)(ctx->r16 + 8); }"
+text = "{ gpr mp_model_push(uint8_t*, gpr, int32_t, gpr, int32_t, gpr, int32_t); gpr queue = (gpr)(int32_t)MEM_W(0, (gpr)(int32_t)0x800F8C58); ctx->r16 = mp_model_push(rdram, ctx->r16, (int32_t)(ctx->r17 - queue) / 0x58, (gpr)(int32_t)MEM_W(0x44, ctx->r17), (int32_t)MEM_W(0, (gpr)(int32_t)0x800FDC98), (gpr)(int32_t)MEM_W(0, (gpr)(int32_t)0x800FDBD0), (((uint32_t)MEM_W(0, (gpr)(int32_t)0x800FDBD0) - 0x80400000u) < 0x300000u) ? (int32_t)(0x80000u - (((uint32_t)MEM_W(0, (gpr)(int32_t)0x800FDBD0) - 0x80400000u) & 0x7FFFFu)) : ((int32_t)MEM_HU(0, (gpr)(int32_t)0x8010116E) * 8)); MEM_W(0, (gpr)(int32_t)0x800FDBCC) = (int32_t)(ctx->r16 + 8); }"
 
 [[patches.hook]]
 func = "func_800322BC_32EBC"
@@ -1249,7 +1253,7 @@ text = "{ void mp2_crane_wash_decal_front(uint8_t*, gpr, int); mp2_crane_wash_de
 [[patches.hook]]
 func = "func_8010887C_15239C_CraneGame"
 before_vram = 0x80108A70
-text = "{ gpr mp_model_again(uint8_t*, gpr, int32_t, gpr, int32_t, gpr, int32_t); gpr part = (gpr)(int32_t)MEM_W(0x64, ctx->r21) + (gpr)(int32_t)((int32_t)ctx->r19 * 0x68); gpr parts = (gpr)(int32_t)MEM_W(0, (gpr)(int32_t)(0x800FDC48 + MEM_BU(0, ctx->r21) * 4)); int32_t place = (int16_t)MEM_H(2, parts + (gpr)(int32_t)(MEM_BU(0x2F, part) * 8)); gpr matrix = ctx->r18 - 8; uint32_t word0 = MEM_W(0, matrix); uint32_t word1 = MEM_W(4, matrix); gpr at = mp_model_again(rdram, matrix, place, ctx->r17, (int32_t)MEM_W(0, (gpr)(int32_t)0x800FDC98), (gpr)(int32_t)MEM_W(0, (gpr)(int32_t)0x800FDBD0), MEM_HU(0, (gpr)(int32_t)0x8010116E) * 8); if (at != matrix) { MEM_W(0, at) = word0; MEM_W(4, at) = word1; ctx->r18 = at + 8; } }"
+text = "{ gpr mp_model_again(uint8_t*, gpr, int32_t, gpr, int32_t, gpr, int32_t); gpr part = (gpr)(int32_t)MEM_W(0x64, ctx->r21) + (gpr)(int32_t)((int32_t)ctx->r19 * 0x68); gpr parts = (gpr)(int32_t)MEM_W(0, (gpr)(int32_t)(0x800FDC48 + MEM_BU(0, ctx->r21) * 4)); int32_t place = (int16_t)MEM_H(2, parts + (gpr)(int32_t)(MEM_BU(0x2F, part) * 8)); gpr matrix = ctx->r18 - 8; uint32_t word0 = MEM_W(0, matrix); uint32_t word1 = MEM_W(4, matrix); gpr at = mp_model_again(rdram, matrix, place, ctx->r17, (int32_t)MEM_W(0, (gpr)(int32_t)0x800FDC98), (gpr)(int32_t)MEM_W(0, (gpr)(int32_t)0x800FDBD0), (((uint32_t)MEM_W(0, (gpr)(int32_t)0x800FDBD0) - 0x80400000u) < 0x300000u) ? (int32_t)(0x80000u - (((uint32_t)MEM_W(0, (gpr)(int32_t)0x800FDBD0) - 0x80400000u) & 0x7FFFFu)) : ((int32_t)MEM_HU(0, (gpr)(int32_t)0x8010116E) * 8)); if (at != matrix) { MEM_W(0, at) = word0; MEM_W(4, at) = word1; ctx->r18 = at + 8; } }"
 
 [[patches.hook]]
 func = "func_8010887C_15239C_CraneGame"
