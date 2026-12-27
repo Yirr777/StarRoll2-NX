@@ -412,6 +412,40 @@ func = "DataRead"
 before_vram = 0x80017680
 text = "{ uint32_t mp2_character_model_file(uint8_t*, uint32_t); ctx->r4 = (gpr)(int32_t)mp2_character_model_file(rdram, (uint32_t)ctx->r4); void mp_hud_hand_read(uint8_t*, int32_t); uint32_t file = (uint32_t)ctx->r4; int16_t p = MEM_H(0, (gpr)(int32_t)0x800F93C6); if (file >= 0x86 && file <= 0x8B && p >= 0 && p < 4 && MEM_BU(p * 0x34, (gpr)(int32_t)0x800FD2C4) == file - 0x86) mp_hud_hand_read(rdram, p); }"
 
+# Where a board starts carrying the item, told with how far, so that the engine carries it there in a straight line in a
+# wide window too (hud.cpp, mp_hud_item_carry). Each board's overlay has its own copy of the function that does,
+# (group, x, y, to x, to y, frames): it starts the process that moves the hand's group from x, y and the current
+# player's item as far beside it.
+[[patches.hook]]
+func = "func_8010CF20_2A21F0_name_3E"
+before_vram = 0x8010CF20
+text = "{ void mp_hud_item_carry(uint8_t*, int32_t, float, float); mp_hud_item_carry(rdram, (int32_t)MEM_H(0, (gpr)(int32_t)0x800F93C6), (float)((int16_t)ctx->r7 - (int16_t)ctx->r5), (float)((int16_t)MEM_W(0x10, ctx->r29) - (int16_t)ctx->r6)); }"
+
+[[patches.hook]]
+func = "func_8010B660_2B9F20_name_41"
+before_vram = 0x8010B660
+text = "{ void mp_hud_item_carry(uint8_t*, int32_t, float, float); mp_hud_item_carry(rdram, (int32_t)MEM_H(0, (gpr)(int32_t)0x800F93C6), (float)((int16_t)ctx->r7 - (int16_t)ctx->r5), (float)((int16_t)MEM_W(0x10, ctx->r29) - (int16_t)ctx->r6)); }"
+
+[[patches.hook]]
+func = "func_8010C60C_2D1AFC_name_43"
+before_vram = 0x8010C60C
+text = "{ void mp_hud_item_carry(uint8_t*, int32_t, float, float); mp_hud_item_carry(rdram, (int32_t)MEM_H(0, (gpr)(int32_t)0x800F93C6), (float)((int16_t)ctx->r7 - (int16_t)ctx->r5), (float)((int16_t)MEM_W(0x10, ctx->r29) - (int16_t)ctx->r6)); }"
+
+[[patches.hook]]
+func = "func_8010BBF8_2EA328_name_45"
+before_vram = 0x8010BBF8
+text = "{ void mp_hud_item_carry(uint8_t*, int32_t, float, float); mp_hud_item_carry(rdram, (int32_t)MEM_H(0, (gpr)(int32_t)0x800F93C6), (float)((int16_t)ctx->r7 - (int16_t)ctx->r5), (float)((int16_t)MEM_W(0x10, ctx->r29) - (int16_t)ctx->r6)); }"
+
+[[patches.hook]]
+func = "func_8010BA1C_30031C_name_47"
+before_vram = 0x8010BA1C
+text = "{ void mp_hud_item_carry(uint8_t*, int32_t, float, float); mp_hud_item_carry(rdram, (int32_t)MEM_H(0, (gpr)(int32_t)0x800F93C6), (float)((int16_t)ctx->r7 - (int16_t)ctx->r5), (float)((int16_t)MEM_W(0x10, ctx->r29) - (int16_t)ctx->r6)); }"
+
+[[patches.hook]]
+func = "func_8010C094_316544_name_49"
+before_vram = 0x8010C094
+text = "{ void mp_hud_item_carry(uint8_t*, int32_t, float, float); mp_hud_item_carry(rdram, (int32_t)MEM_H(0, (gpr)(int32_t)0x800F93C6), (float)((int16_t)ctx->r7 - (int16_t)ctx->r5), (float)((int16_t)MEM_W(0x10, ctx->r29) - (int16_t)ctx->r6)); }"
+
 # Character Models (src/game/character_models.cpp): DataRead and DataReadTemp(file) read a character's high detail model
 # in place of its low or medium one, a costume's high model for its low one, and the high one's face animation for the
 # low one's, in a scene set up with the option at High Detail. DataRead's hook above goes on with the hand.
