@@ -2605,7 +2605,9 @@ void widescreen_tile_driver_dim(omObjData* dim) {
 // instead: each G_SETTILE of tile 0 that clamps in s in the model's two display lists: its part's first texture's, which
 // the game draws before the other (func_800319EC_325EC; the right arm's end is under it), and the mesh's (153 commands,
 // eight such tiles, the left arm's end's among them); the rope's other parts never reach their tile's edge, so they look
-// the same either way. The lists are walked each frame and their tiles never remembered: the model's parts are blocks of
+// the same either way. The left arm's texture goes on into its own start; the right arm's ends where the rope is thin
+// and starts where it is thick, a step in the rope at each repeat, so its is mirrored at each: thin on into thin, thick
+// into thick. The lists are walked each frame and their tiles never remembered: the model's parts are blocks of
 // their own all over the heap, other things' memory between them, and tiles once looked for from its data to its
 // vertices were mostly those others', still written to once that memory was the sprites' (a crash in the middle of the
 // minigame, in its third visit of one ride). Nothing loads
@@ -2620,7 +2622,8 @@ void widescreen_tile_driver_dim(omObjData* dim) {
 #define TILE_ROPE_HALF_THICK 11
 #define TILE_ROPE_QUAD 2048
 #define TILE_ROPE_WIDEST 5.0f
-// A G_SETTILE's clamp in s.
+// A G_SETTILE's mirror and clamp in s.
+#define TILE_ROPE_MIRROR_S 0x00000100
 #define TILE_ROPE_CLAMP_S 0x00000200
 // The mesh's list is 153 commands, to its G_ENDDL; a walk stops past this many.
 #define TILE_ROPE_COMMANDS 0x200
@@ -2632,15 +2635,15 @@ void widescreen_tile_driver_dim(omObjData* dim) {
 static const u8 tile_rope_ends[][2] = { { 9, 8 }, { 10, 11 }, { 38, 37 }, { 39, 40 } };
 #define TILE_ROPE_ENDS (sizeof(tile_rope_ends) / sizeof(tile_rope_ends[0]))
 
-// Sets or clears the clamp in s of each G_SETTILE of tile 0 in one of the rope's display lists, all of them clamped as
-// the game loads them, each one followed by its G_SETTILESIZE as a loaded texture's is.
-static void tile_rope_clamp(u32* gfx, s32 clamp) {
+// Clears and sets bits of each G_SETTILE of tile 0 in one of the rope's display lists, all of them clamped in s as the
+// game loads them, each one followed by its G_SETTILESIZE as a loaded texture's is.
+static void tile_rope_tiles(u32* gfx, u32 clear, u32 set) {
     s32 i;
 
     for (i = 0; (i < TILE_ROPE_COMMANDS) && ((gfx[0] >> 24) != G_ENDDL); gfx += 2, i++) {
         if (((gfx[0] >> 24) == G_SETTILE) && ((gfx[1] >> 24) == G_TX_RENDERTILE) &&
             ((gfx[2] >> 24) == G_SETTILESIZE) && (((gfx[3] >> 24) & 7) == G_TX_RENDERTILE)) {
-            gfx[1] = clamp ? (gfx[1] | TILE_ROPE_CLAMP_S) : (gfx[1] & ~TILE_ROPE_CLAMP_S);
+            gfx[1] = (gfx[1] & ~clear) | set;
         }
     }
 }
@@ -2698,8 +2701,13 @@ void widescreen_tile_driver_rope(omObjData* rope) {
         end->ob[0] = side * out;
         end->tc[0] = TILE_ROPE_QUAD + side * s;
     }
-    tile_rope_clamp(texture, out <= TILE_ROPE_END);
-    tile_rope_clamp(lists[0], out <= TILE_ROPE_END);
+    if (out > TILE_ROPE_END) {
+        tile_rope_tiles(texture, TILE_ROPE_CLAMP_S, TILE_ROPE_MIRROR_S);
+        tile_rope_tiles(lists[0], TILE_ROPE_CLAMP_S, 0);
+    } else {
+        tile_rope_tiles(texture, TILE_ROPE_MIRROR_S, TILE_ROPE_CLAMP_S);
+        tile_rope_tiles(lists[0], 0, TILE_ROPE_CLAMP_S);
+    }
 }
 
 // Bowser Slots' hall (overlay 0x01, file 0x110003), the room the slot machine stands in: a floor at -1199 and a back
