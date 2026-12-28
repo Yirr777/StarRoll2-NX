@@ -1,0 +1,1 @@
+- **The four players' panels leave whole before a minigame** ([mario-party-trinity-recomp#649](https://github.com/n64hub/mario-party-trinity-recomp/issues/649)): in a wide window they were cut off mid-picture as they flew out after VS, the left ones losing their face and the right ones their numbers. They now slide out past the window's own sides.
