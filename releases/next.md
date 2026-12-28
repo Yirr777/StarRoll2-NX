@@ -3,3 +3,4 @@
 - **Tile Driver's rope in a wide window**: on the right the rope jumped from thin to thick where its picture starts over. It now runs on without a step.
 - **The four players' panels no longer overlap before a minigame**: in a window wider than 16:9 they slid too far in, so the left panels covered the right players' places, and all four jumped apart when VS came up. They now stop side by side at every window shape.
 - **Bobsled Run's flag stands at the goal in a wide window**: in a window wider than 16:9 the flag stood short of the goal mark on the bar, and the racers started away from its left end; Sky Pilots' bar had the same fault. Now they go along the whole bar.
+- **The four players' panels leave whole before a minigame**: in a wide window they were cut off mid-picture as they flew out after VS, the left ones losing their face and the right ones their numbers. They now slide out past the window's own sides.
