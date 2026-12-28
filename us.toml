@@ -255,56 +255,20 @@ func = "func_80107074_27EBA4_QuicksandCache"
 before_vram = 0x80107110
 text = "{ void mp_hud_side_member(uint8_t*, gpr, int32_t, int32_t, int32_t); int16_t g = (int16_t)MEM_H(4, ctx->r19); mp_hud_side_member(rdram, (gpr)(int32_t)MEM_W(g * 4, (gpr)(int32_t)0x800FA1B0), 0xC, (int16_t)ctx->r16, ((int32_t)ctx->r17) >> 16); }"
 
-# Mini-Game Coaster's counters at the window's sides (lib/mario-party-engine/src/hud.cpp, mp_hud_side_group): each of its
-# nine worlds (overlays 0x64 to 0x6C, the same code in each) makes its two counters, the lives at x 80 and the coins at
-# x 264, in a loop, each a sprite group of its own (its index in s1) whose picture it puts at that x and the rest beside
-# it. The hook is just after that, where s2 is still the counter's number times 4. The worlds' map is zoomed to fill a
-# wide window (patches/widescreen.c, zoomed_scenes): at their 4:3 places the counters lay over the map's middle and the
-# cart went under them.
+# Mini-Game Coaster's counters at the window's sides (lib/mario-party-engine/src/hud.cpp, mp_hud_side_group): the lives in
+# the top left and the coins in the top right, each made of three sprite groups (the icon at x 34 or 240, the "x" and the
+# digits beside it), whose indexes these two functions keep in the s16s read here once they have made all three. The nine
+# worlds' maps are zoomed to fill a wide window (patches/widescreen.c, zoomed_scenes): at their 4:3 places the counters lay
+# over the map and the cart went under them. What is in the top's middle (func_80061BD8_627D8) stays there.
 [[patches.hook]]
-func = "func_80103418_3E4F38_name_64"
-before_vram = 0x80103AC0
-text = "{ void mp_hud_side_group(uint8_t*, gpr, int32_t, int32_t); mp_hud_side_group(rdram, (gpr)(int32_t)MEM_W(((int16_t)ctx->r17) * 4, (gpr)(int32_t)0x800FA1B0), 0xC, (ctx->r18 == 0) ? 80 : 264); }"
+func = "func_80061DC4_629C4"
+before_vram = 0x80061FF4
+text = "{ void mp_hud_side_group(uint8_t*, gpr, int32_t, int32_t); mp_hud_side_group(rdram, (gpr)(int32_t)MEM_W(MEM_H(0, (gpr)(int32_t)0x800E1D58) * 4, (gpr)(int32_t)0x800FA1B0), 0xC, 34); mp_hud_side_group(rdram, (gpr)(int32_t)MEM_W(MEM_H(0, (gpr)(int32_t)0x800E1D80) * 4, (gpr)(int32_t)0x800FA1B0), 0xC, 34); mp_hud_side_group(rdram, (gpr)(int32_t)MEM_W(MEM_H(0, (gpr)(int32_t)0x800E1D5C) * 4, (gpr)(int32_t)0x800FA1B0), 0xC, 34); }"
 
 [[patches.hook]]
-func = "func_80103520_3E8BF0_name_65"
-before_vram = 0x80103BC8
-text = "{ void mp_hud_side_group(uint8_t*, gpr, int32_t, int32_t); mp_hud_side_group(rdram, (gpr)(int32_t)MEM_W(((int16_t)ctx->r17) * 4, (gpr)(int32_t)0x800FA1B0), 0xC, (ctx->r18 == 0) ? 80 : 264); }"
-
-[[patches.hook]]
-func = "func_80103480_3EC830_name_66"
-before_vram = 0x80103B28
-text = "{ void mp_hud_side_group(uint8_t*, gpr, int32_t, int32_t); mp_hud_side_group(rdram, (gpr)(int32_t)MEM_W(((int16_t)ctx->r17) * 4, (gpr)(int32_t)0x800FA1B0), 0xC, (ctx->r18 == 0) ? 80 : 264); }"
-
-[[patches.hook]]
-func = "func_80103434_3F0424_name_67"
-before_vram = 0x80103ADC
-text = "{ void mp_hud_side_group(uint8_t*, gpr, int32_t, int32_t); mp_hud_side_group(rdram, (gpr)(int32_t)MEM_W(((int16_t)ctx->r17) * 4, (gpr)(int32_t)0x800FA1B0), 0xC, (ctx->r18 == 0) ? 80 : 264); }"
-
-[[patches.hook]]
-func = "func_8010354C_3F412C_name_68"
-before_vram = 0x80103BF4
-text = "{ void mp_hud_side_group(uint8_t*, gpr, int32_t, int32_t); mp_hud_side_group(rdram, (gpr)(int32_t)MEM_W(((int16_t)ctx->r17) * 4, (gpr)(int32_t)0x800FA1B0), 0xC, (ctx->r18 == 0) ? 80 : 264); }"
-
-[[patches.hook]]
-func = "func_801034DC_3F7E0C_name_69"
-before_vram = 0x80103B84
-text = "{ void mp_hud_side_group(uint8_t*, gpr, int32_t, int32_t); mp_hud_side_group(rdram, (gpr)(int32_t)MEM_W(((int16_t)ctx->r17) * 4, (gpr)(int32_t)0x800FA1B0), 0xC, (ctx->r18 == 0) ? 80 : 264); }"
-
-[[patches.hook]]
-func = "func_80103460_3FBAA0_name_6A"
-before_vram = 0x80103B08
-text = "{ void mp_hud_side_group(uint8_t*, gpr, int32_t, int32_t); mp_hud_side_group(rdram, (gpr)(int32_t)MEM_W(((int16_t)ctx->r17) * 4, (gpr)(int32_t)0x800FA1B0), 0xC, (ctx->r18 == 0) ? 80 : 264); }"
-
-[[patches.hook]]
-func = "func_80103460_3FF700_name_6B"
-before_vram = 0x80103B08
-text = "{ void mp_hud_side_group(uint8_t*, gpr, int32_t, int32_t); mp_hud_side_group(rdram, (gpr)(int32_t)MEM_W(((int16_t)ctx->r17) * 4, (gpr)(int32_t)0x800FA1B0), 0xC, (ctx->r18 == 0) ? 80 : 264); }"
-
-[[patches.hook]]
-func = "func_80103808_403708_name_6C"
-before_vram = 0x80103EB0
-text = "{ void mp_hud_side_group(uint8_t*, gpr, int32_t, int32_t); mp_hud_side_group(rdram, (gpr)(int32_t)MEM_W(((int16_t)ctx->r17) * 4, (gpr)(int32_t)0x800FA1B0), 0xC, (ctx->r18 == 0) ? 80 : 264); }"
+func = "func_80062008_62C08"
+before_vram = 0x80062254
+text = "{ void mp_hud_side_group(uint8_t*, gpr, int32_t, int32_t); mp_hud_side_group(rdram, (gpr)(int32_t)MEM_W(MEM_H(0, (gpr)(int32_t)0x800E1DDC) * 4, (gpr)(int32_t)0x800FA1B0), 0xC, 240); mp_hud_side_group(rdram, (gpr)(int32_t)MEM_W(MEM_H(0, (gpr)(int32_t)0x800E1E00) * 4, (gpr)(int32_t)0x800FA1B0), 0xC, 240); mp_hud_side_group(rdram, (gpr)(int32_t)MEM_W(MEM_H(0, (gpr)(int32_t)0x800E1DD8) * 4, (gpr)(int32_t)0x800FA1B0), 0xC, 240); }"
 
 # The Bowser Space's roulette (overlay 0x53; Bowser's Multiplying Toads, 10 Coins for Bowser, Bowser's Chance Time,
 # 10,000-Coin Present): func_80102ED0_35D7E0_name_53 is its object's function, the object in s2, its state a byte at
