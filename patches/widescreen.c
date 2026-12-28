@@ -1205,7 +1205,6 @@ u32 widescreen_toad_box_sides(Gfx* cmd, u32 w1) {
 }
 
 static void tipsy_line_reset(void);
-static void tile_rope_reset(void);
 static void cake_items_reset(void);
 void widescreen_honeycomb_line(void);
 
@@ -1219,7 +1218,6 @@ void widescreen_overlay(s32 overlay) {
     face_lift_pipes_model = -1;
     picture_start = NULL;
     tipsy_line_reset();
-    tile_rope_reset();
     cake_items_reset();
     if (overlay == 0x2D) {
         widescreen_honeycomb_line();
@@ -2596,8 +2594,11 @@ void widescreen_tile_driver_dim(omObjData* dim) {
 // as far past the window's side as the game's does past 4:3's, its texture coordinates on at the game's rate, the rope
 // and its knots unstretched. The ends' texture repeats in s up to the tile's size and is clamped past it, which drew
 // the longer quad's outer part one smear of its last column, so while it is longer that tile is set to repeat on
-// instead: each G_SETTILE of tile 0 in the model's display lists (between its data and its vertices) that clamps in s,
-// found once; the rope's other parts never reach their tile's edge, so they look the same either way. Nothing loads
+// instead: each G_SETTILE of tile 0 in the model's display list (153 commands, eight such tiles) that clamps in s; the
+// rope's other parts never reach their tile's edge, so they look the same either way. The list is walked each frame and
+// its tiles never remembered: the model's parts are blocks of their own all over the heap, other things' memory between
+// them, and tiles once looked for from its data to its vertices were mostly those others', still written to once that
+// memory was the sprites' (a crash in the middle of the minigame, in its third visit of one ride). Nothing loads
 // more of the rope: Tile Driver's memory is full, the game stopped while setting up with one more copy of the model
 // loaded. At 4:3, or in a scene drawn at 4:3, it is the game's, clamped. At most 5 times 4:3's width, for a window of
 // 6.7:1: a texture coordinate is an s16. The model's vertices are found as Day at the Races' lawn's are and moved only
@@ -2611,39 +2612,22 @@ void widescreen_tile_driver_dim(omObjData* dim) {
 #define TILE_ROPE_WIDEST 5.0f
 // A G_SETTILE's clamp in s.
 #define TILE_ROPE_CLAMP_S 0x00000200
-#define TILE_ROPE_SETTILES 128
+// The list is 153 commands, to its G_ENDDL; a walk stops past this many.
+#define TILE_ROPE_COMMANDS 0x200
 
 // Each side's outer vertices, each with the one at its height at the knot: right, then left.
 static const u8 tile_rope_ends[][2] = { { 9, 8 }, { 10, 11 }, { 38, 37 }, { 39, 40 } };
 #define TILE_ROPE_ENDS (sizeof(tile_rope_ends) / sizeof(tile_rope_ends[0]))
 
-// The model the tiles were looked for in, and where the tiles are.
-static u8* tile_rope_data = NULL;
-static u32* tile_rope_settiles[TILE_ROPE_SETTILES];
-static s32 tile_rope_settile_count = 0;
+// Sets or clears the clamp in s of each G_SETTILE of tile 0 in the rope's display list, all eight clamped as the game
+// loads them, each one followed by its G_SETTILESIZE as a loaded texture's is.
+static void tile_rope_clamp(u32* gfx, s32 clamp) {
+    s32 i;
 
-static void tile_rope_reset(void) {
-    tile_rope_data = NULL;
-    tile_rope_settile_count = 0;
-}
-
-// The G_SETTILEs of tile 0 in the model's display lists, from its data to its vertices, that clamp in s at the tile's
-// size, each one followed by its G_SETTILESIZE as a loaded texture's is (the data holds the textures and other vertices
-// too): a mesh's tile is set before its vertices are loaded, at times in another list, so it is each one the game
-// clamps.
-static void tile_rope_find(u8* data, ModelVtx* vertices) {
-    u32* gfx;
-
-    tile_rope_data = data;
-    tile_rope_settile_count = 0;
-    if ((u8*)vertices <= data) {
-        return;
-    }
-    for (gfx = (u32*)(((u32)data + 7) & ~7); (gfx + 4 <= (u32*)vertices) &&
-                                              (tile_rope_settile_count < TILE_ROPE_SETTILES); gfx += 2) {
-        if (((gfx[0] >> 24) == G_SETTILE) && ((gfx[1] >> 24) == G_TX_RENDERTILE) && (gfx[1] & TILE_ROPE_CLAMP_S) &&
+    for (i = 0; (i < TILE_ROPE_COMMANDS) && ((gfx[0] >> 24) != G_ENDDL); gfx += 2, i++) {
+        if (((gfx[0] >> 24) == G_SETTILE) && ((gfx[1] >> 24) == G_TX_RENDERTILE) &&
             ((gfx[2] >> 24) == G_SETTILESIZE) && (((gfx[3] >> 24) & 7) == G_TX_RENDERTILE)) {
-            tile_rope_settiles[tile_rope_settile_count++] = gfx;
+            gfx[1] = clamp ? (gfx[1] | TILE_ROPE_CLAMP_S) : (gfx[1] & ~TILE_ROPE_CLAMP_S);
         }
     }
 }
@@ -2652,6 +2636,7 @@ void widescreen_tile_driver_rope(omObjData* rope) {
     f32 times = play_aspect_ratio() / (4.0f / 3.0f);
     u8* data;
     ModelVtx* vertices;
+    u32** lists;
     s32 out;
     s32 i;
 
@@ -2675,10 +2660,11 @@ void widescreen_tile_driver_rope(omObjData* rope) {
             return;
         }
     }
-    if (data != tile_rope_data) {
-        tile_rope_find(data, vertices);
+    lists = *(u32***)(data + 0x3C);
+    if (!bomb_field_in_rdram(lists) || !bomb_field_in_rdram(lists[0])) {
+        return;
     }
-    if (board_back_4x3() || (times < 1.0f) || (tile_rope_settile_count == 0)) {
+    if (board_back_4x3() || (times < 1.0f)) {
         times = 1.0f;
     }
     times = (times > TILE_ROPE_WIDEST) ? TILE_ROPE_WIDEST : times;
@@ -2692,13 +2678,7 @@ void widescreen_tile_driver_rope(omObjData* rope) {
         end->ob[0] = side * out;
         end->tc[0] = TILE_ROPE_QUAD + side * s;
     }
-    for (i = 0; i < tile_rope_settile_count; i++) {
-        if (out > TILE_ROPE_END) {
-            tile_rope_settiles[i][1] &= ~TILE_ROPE_CLAMP_S;
-        } else {
-            tile_rope_settiles[i][1] |= TILE_ROPE_CLAMP_S;
-        }
-    }
+    tile_rope_clamp(lists[0], out <= TILE_ROPE_END);
 }
 
 // Bowser Slots' hall (overlay 0x01, file 0x110003), the room the slot machine stands in: a floor at -1199 and a back
