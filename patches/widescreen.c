@@ -962,6 +962,10 @@ static const u8 overlays_4x3[] = { 0x57, 0x70 };
 //   sides; 2.0, as a board's ending. The text box is the HUD's, not zoomed. The players' places down the left, the
 //   board's panels, go to the window's left edge, and stay at it as the one the guest picks rises to the top
 //   (recomp_hud_panels_kept): eased into the 4:3 middle as a team row's would be, it slid away from their column.
+// - 0x64 to 0x6C, Mini-Game Coaster's nine worlds: the track is part of the picture (a map), its spaces, the save
+//   space's Toad and the cart in 3D on it. Zoomed alone, the map moved the track out from under them: they stood beside
+//   the rails, small, and nearer the middle; 1.78, where the lowest spaces are still in view. The world's name is
+//   the HUD's, not zoomed, and so are the lives and the coins, at the window's sides (us.toml).
 typedef struct {
     u8 overlay;
     f32 widest;
@@ -1054,6 +1058,8 @@ static const ZoomedScene zoomed_scenes[] = {
     { 0x35, 2.0f },  { 0x36, 1.8f },  { 0x38, 1.6f },  { 0x39, 1.55f }, { 0x3C, 1.6f },  { 0x3F, 1.78f },
     { 0x42, 1.78f }, { 0x44, 1.78f, 240 }, { 0x46, 1.78f, 30 }, { 0x48, 1.78f, 60 }, { 0x4A, 1.78f, 180 },
     { 0x40, 2.0f },  { 0x4F, 2.0f },  { 0x50, 2.0f },  { 0x53, 2.0f },
+    { 0x64, 1.78f }, { 0x65, 1.78f }, { 0x66, 1.78f }, { 0x67, 1.78f }, { 0x68, 1.78f }, { 0x69, 1.78f },
+    { 0x6A, 1.78f }, { 0x6B, 1.78f }, { 0x6C, 1.78f },
 };
 
 // The minigames whose 3D ends short of a wide window's edges, and the widest each is drawn, its width over its height:
