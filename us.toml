@@ -1455,3 +1455,12 @@ text = "if ((int16_t)MEM_H(0, (gpr)(int32_t)0x801148A4) == 10) { void online_pag
 func = "func_8007E754_7F354"
 vram = 0x8007E85C
 value = 0x24060000 # addiu $a2, $zero, 0
+
+# Coffin Congestion: as the coffins start to shake, Baby Bowser's swap (func_80103AB8) puts him straight at the coffin he
+# is in next. The way is short and the camera still, so the frames between the game's drew him partway, standing in the
+# open between two coffins for a moment. He leapt, and his shadow (his second model) with him: both are drawn at the new
+# coffin at once. s2 is his object, whose models' slots are listed at +0x40.
+[[patches.hook]]
+func = "func_80103AB8_F51C8_CoffinCongestion"
+before_vram = 0x80103BBC
+text = "{ void mp_model_leapt(int32_t); gpr models = (gpr)MEM_W(0x40, ctx->r18); mp_model_leapt(MEM_H(0, models)); mp_model_leapt(MEM_H(2, models)); }"
