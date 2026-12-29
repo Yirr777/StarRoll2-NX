@@ -8,18 +8,19 @@
 // drew, and RT64 keeps a 4:3 picture's rectangles inside 4:3, so the board drew in a 4:3 box with its 3D spaces and
 // characters out past it on black.
 //
-// Here the game picks the tiles under a 21:9 picture at this frame's view and the last one's (board_back_area: what a
-// frame RT64 draws between two of the game's can show), those under 4:3 first, from 138 slots (the game's 50 and 88
-// more here), through queues as long, and draws them through lib/mario-party-engine's board_back.c: as quads at their
-// places on the map, in a list of their own with black behind them, kept to the picture's aspect and moved by an
-// interpolated scroll, so the window's sides show more of the map, and the board pans with its 3D spaces. A tile holds
-// its compressed bytes until it is decompressed, on the game's heap (HuMemMemoryAllocPerm), which the game sized for
-// its 50, so one in a slot past the game's holds them in board_back_archive's buffer for the slot, and the game's
-// func_8005154C_5214C, which frees them once a tile is decompressed, leaves those. A tile past 4:3 that still takes
-// the heap (in one of the game's slots) is sent only while fewer than EXTRA_IN_FLIGHT are on their way there.
-// func_8005154C_5214C took back the tiles the threads had finished by the time it ran, which this PC's speed decided;
-// here it takes back every tile sent, waiting for any not finished yet (tiles_on_their_way), so the heap is the same
-// every frame on any PC, and once more after the frame's tiles are sent, so each one is decompressed before it is drawn.
+// Here the game picks the tiles under the window's picture, a 21:9 one's at the least and a 32:9 one's at the most
+// (board_back_side), at this frame's view and the last one's (board_back_area: what a frame RT64 draws between two of
+// the game's can show), those under 4:3 first, from 178 slots (the game's 50 and 128 more here), through queues as long,
+// and draws them through lib/mario-party-engine's board_back.c: as quads at their places on the map, in a list of their
+// own with black behind them, kept to the picture's aspect and moved by an interpolated scroll, so the window's sides
+// show more of the map, and the board pans with its 3D spaces. A tile holds its compressed bytes until it is
+// decompressed, on the game's heap (HuMemMemoryAllocPerm), which the game sized for its 50, so one in a slot past the
+// game's holds them in board_back_archive's buffer for the slot, and the game's func_8005154C_5214C, which frees them
+// once a tile is decompressed, leaves those. A tile past 4:3 that still takes the heap (in one of the game's slots) is
+// sent only while fewer than EXTRA_IN_FLIGHT are on their way there. func_8005154C_5214C took back the tiles the
+// threads had finished by the time it ran, which this PC's speed decided; here it takes back every tile sent, waiting
+// for any not finished yet (tiles_on_their_way), so the heap is the same every frame on any PC, and once more after the
+// frame's tiles are sent, so each one is decompressed before it is drawn.
 //
 // The game keeps the board's camera where a 320x240 picture stays on the map (func_80050E98_51A98, which every board's
 // camera goes through), so at the map's edge the wider picture ran past it, where there are no tiles, and a black
@@ -38,9 +39,7 @@
 
 #define TILE_WIDTH 64
 #define TILE_HEIGHT 48
-// The picture past 4:3 on each side at 21:9, in the game's pixels.
-#define WIDE_SIDE 120
-#define COLUMNS 11
+#define COLUMNS BOARD_BACK_COLUMNS
 #define ROWS 8
 #define GAME_COLUMNS 6
 #define GAME_ROWS 6
@@ -137,6 +136,8 @@ static u8 extra_slot_data[SLOTS - GAME_SLOTS][SLOT_BYTES] __attribute__((aligned
 // The tiles to draw: [column][row], from (first_column, first_row) on the map.
 static BgSlot* grid[COLUMNS][ROWS];
 static s32 first_column, first_row;
+// The columns picked, as many as the picture's shape needs (board_back_columns): COLUMNS at the most.
+static s32 columns;
 // The three queues' messages, as many as there are slots.
 static OSMesg read_messages[SLOTS];
 static OSMesg decompress_messages[SLOTS];
@@ -456,11 +457,13 @@ RECOMP_PATCH void func_80051A74_52674(void) {
     f32 low_y = top;
     f32 high_y = top + 240.0f / zoom;
     f32 area[4];
+    f32 side = board_back_side(play_aspect_ratio());
     s32 pass, i, j;
 
-    // From the map under the wide picture at this frame's view and the last one's: COLUMNS x ROWS from there cover
+    // From the map under the wide picture at this frame's view and the last one's: columns x ROWS from there cover
     // both at a zoom of 1 or more.
-    board_back_area(left, top, zoom, (D_800DF9C0_E05C0 & 0x10) != 0, WIDE_SIDE, area);
+    board_back_area(left, top, zoom, (D_800DF9C0_E05C0 & 0x10) != 0, side, area);
+    columns = board_back_columns(side);
     first_column = floor_div(area[0], TILE_WIDTH);
     first_row = floor_div(area[1], TILE_HEIGHT);
 
@@ -469,7 +472,7 @@ RECOMP_PATCH void func_80051A74_52674(void) {
     for (pass = 0; pass < 2; pass++) {
         for (i = 0; i < ROWS; i++) {
             s32 row = first_row + i;
-            for (j = 0; j < COLUMNS; j++) {
+            for (j = 0; j < columns; j++) {
                 s32 column = first_column + j;
                 s32 games = inside(column * TILE_WIDTH, (column + 1) * TILE_WIDTH, low_x, high_x) &&
                             inside(row * TILE_HEIGHT, (row + 1) * TILE_HEIGHT, low_y, high_y);
@@ -496,7 +499,7 @@ static void gfx_words(Gfx** gfx, u32 w0, u32 w1) {
 
 // The tile at (j, i) in the grid, or NULL past the grid or where there is none.
 static u8* tile_data(s32 j, s32 i) {
-    return ((j >= 0) && (i >= 0) && (j < COLUMNS) && (i < ROWS) && (grid[j][i] != NULL))
+    return ((j >= 0) && (i >= 0) && (j < columns) && (i < ROWS) && (grid[j][i] != NULL))
                ? grid[j][i]->data : NULL;
 }
 
@@ -515,7 +518,7 @@ s32 board_back_pixel(f32 x, f32 y, u16* pixel) {
     s32 i = row - first_row;
     BgSlot* s;
 
-    if ((j < 0) || (i < 0) || (j >= COLUMNS) || (i >= ROWS) || ((s = grid[j][i]) == NULL) || (s->archive != NULL) ||
+    if ((j < 0) || (i < 0) || (j >= columns) || (i >= ROWS) || ((s = grid[j][i]) == NULL) || (s->archive != NULL) ||
         (s->data == NULL)) {
         return 0;
     }
@@ -585,7 +588,7 @@ RECOMP_PATCH void func_80052B4C_5374C(Gfx** game_gfx, s32 arg1, u8 arg2) {
     }
     board_back_colors(background_colors_of);
     for (i = 0; i < ROWS; i++) {
-        for (j = 0; j < COLUMNS; j++) {
+        for (j = 0; j < columns; j++) {
             if (grid[j][i] != NULL) {
                 // @recomp func_80051BCC_527CC's 64x32 and 64x16 parts, each loaded alone and filtered, met in a
                 // seam at a high resolution: loaded with their neighbours' edge texels (board_back.c says why).
