@@ -29,6 +29,15 @@
 #include "../../lib/mario-party-engine/src/window_text.h"
 #include "marioparty2.h"
 
+#if defined(__SWITCH__)
+void nx_input_set_bindings(); // switch/src/nx_input.cpp
+void nx_options_add(recomp::config::Config& general, recomp::config::Config& graphics); // switch/src/nx_options.cpp
+void nx_textures_add_options(recomp::config::Config& general, recomp::config::Config& graphics); // nx_textures.cpp
+void nx_update_add_option(recomp::config::Config& general); // nx_update.cpp
+void nx_language_add_option(recomp::config::Config& general); // nx_language.cpp
+void nx_fps_add_option(recomp::config::Config& graphics); // nx_fps.cpp
+#endif
+
 namespace {
     enum class SeeThroughModels {
         Smooth,
@@ -85,8 +94,14 @@ void marioparty2::init_config() {
 
     recompui::config::GeneralTabOptions general_options{};
     general_options.has_rumble_strength = true;
+#if defined(__SWITCH__)
+    // No gyro aiming nor mouse on the console.
+    general_options.has_gyro_sensitivity = false;
+    general_options.has_mouse_sensitivity = false;
+#else
     general_options.has_gyro_sensitivity = true;
     general_options.has_mouse_sensitivity = true;
+#endif
     recomp::config::Config& general = recompui::config::create_general_tab(general_options);
     mp_board_options::add(general);
     mp_character_models::add(general);
@@ -94,6 +109,10 @@ void marioparty2::init_config() {
     mp_fast_forward::add(general);
     mp_rewind::add(general);
     mp_default_controls::set();
+#if defined(__SWITCH__)
+    // After the engine's defaults, which would otherwise put the game's B and the menus' Back on the right face button.
+    nx_input_set_bindings();
+#endif
     recompui::config::create_controls_tab();
     recomp::config::Config& graphics = recompui::config::create_graphics_tab();
     mp_texture_filter::default_nearest(graphics);
@@ -144,6 +163,18 @@ void marioparty2::init_config() {
             }
         });
     mp_input_lag::add(graphics);
+#if defined(__SWITCH__)
+    // The tabs live in a vector that creating the controls and graphics tabs grows: `general` above may point at its
+    // old storage by now, so it is looked up again.
+    {
+        recomp::config::Config& general_now = recompui::config::get_general_config();
+        nx_options_add(general_now, graphics);
+        nx_textures_add_options(general_now, graphics);
+        nx_update_add_option(general_now);
+        nx_language_add_option(general_now);
+        nx_fps_add_option(graphics);
+    }
+#endif
     mp_background_colors::add(graphics);
     recompui::config::create_sound_tab();
     recompui::config::create_mods_tab();

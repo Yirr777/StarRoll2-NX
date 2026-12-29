@@ -21,3 +21,18 @@ extern "C" void recomp_load_overlays(uint8_t* rdram, recomp_context* ctx) {
 #endif
     load_overlays(rom, ram, size);
 }
+
+#if defined(__SWITCH__)
+bool nx_skip_intro(); // switch/src/nx_options.cpp
+#endif
+
+// mp2_skip_intro(): whether the game starts on its title, past the logos and the opening story (patches/skip_intro.c).
+// The Switch build's General > Skip Intro; never elsewhere.
+extern "C" void mp2_skip_intro(uint8_t* rdram, recomp_context* ctx) {
+    (void)rdram;
+#if defined(__SWITCH__)
+    ctx->r2 = nx_skip_intro() ? 1 : 0;
+#else
+    ctx->r2 = 0;
+#endif
+}

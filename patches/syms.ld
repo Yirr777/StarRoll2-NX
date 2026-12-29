@@ -46,3 +46,4 @@ mp_room_press = 0x8F0000A0;
 recomp_model_leapt = 0x8F0000A4;
 recomp_background_colors = 0x8F0000A8;
 osDestroyThread_recomp = 0x8F0000AC;
+mp2_skip_intro = 0x8F0000B0;

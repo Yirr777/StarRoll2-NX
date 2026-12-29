@@ -36,7 +36,7 @@ namespace mp_display_list {
 float play_aspect();  // the engine's src/aspect_ratio.cpp: the match's shape, out of one the window's
 }
 
-#ifndef __EMSCRIPTEN__
+#if !defined(__EMSCRIPTEN__) && !defined(__SWITCH__)  // no online play on the web or the Switch (yet)
 
 #include "recompui/config.h"
 #include "engine_native.h"
