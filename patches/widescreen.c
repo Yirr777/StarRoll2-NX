@@ -1214,6 +1214,7 @@ u32 widescreen_toad_box_sides(Gfx* cmd, u32 w1) {
 
 static void tipsy_line_reset(void);
 static void cake_items_reset(void);
+static void sphinx_reset(void);
 void widescreen_honeycomb_line(void);
 
 void widescreen_overlay(s32 overlay) {
@@ -1227,6 +1228,7 @@ void widescreen_overlay(s32 overlay) {
     picture_start = NULL;
     tipsy_line_reset();
     cake_items_reset();
+    sphinx_reset();
     if (overlay == 0x2D) {
         widescreen_honeycomb_line();
     }
@@ -2181,6 +2183,63 @@ void widescreen_parade(void) {
         f32 out = (place->z - PARADE_CAMERA_Z) * TAN_22_5 * wider;
 
         *(f32*)place->address = place->x + ((place->x < 0.0f) ? -out : out);
+    }
+}
+
+// Mystery Land's opening (overlay 0x55), the Bowser Sphinx that rises at "Your objective this time...": two sprites over
+// the map (func_80109C58_368B48_name_55), the picture, 128x128, which moves up from y 224 to 96, and in front of it a
+// 160x88 block of the ground, in the middle from y 152 down, that hides the part of the picture still under the ground.
+// The block is a copy of the map's own pixels there, the foot of the temple's wall in its top rows, so at 4:3 it can't
+// be told from the map. At 2D Backgrounds' Zoom to Fill the map is zoomed (background.c's zoom_to_fill) and the two
+// were not: the block stood on it as a rectangle of finer ground with hard edges, the wall's foot a row of black dashes
+// along its top, and stayed after the picture had sunk again, which removes the picture alone. So the two are zoomed as
+// much as the map is drawn, about the same point, each time it is drawn (widescreen_map_sprites). The scene's 3D isn't,
+// as in every board's opening.
+//
+// us.toml's hooks call widescreen_sphinx with the scene's two sprites (the game's esp ids) once it has made and placed
+// them, and with NULL as it is about to remove the picture (func_8010A2E0_3691D0_name_55), whose memory another sprite
+// may get. The block lasts until the overlay does (widescreen_overlay).
+#define SPHINX_PICTURE 0
+#define SPHINX_GROUND 1
+static s16 sphinx_sprites[2] = { -1, -1 };
+
+static void sphinx_reset(void) {
+    sphinx_sprites[SPHINX_PICTURE] = -1;
+    sphinx_sprites[SPHINX_GROUND] = -1;
+}
+
+// An esp sprite's own address, which recomp_hud_sprite_zoom knows it by (its slot: crazy_cutters.c), NULL for none.
+static u8* esp_sprite(s16 id) {
+    u8* group = (id >= 0) ? D_800FA1B0_FADB0[*(s16*)(*(u8**)0x800F93FC + id * 0x24 + 4)] : NULL;
+
+    return (group != NULL) ? ((u8**)(group + 0xC))[0] : NULL;
+}
+
+void widescreen_sphinx(const s16* sprites) {
+    if (sprites != NULL) {
+        sphinx_sprites[SPHINX_PICTURE] = sprites[SPHINX_PICTURE];
+        sphinx_sprites[SPHINX_GROUND] = sprites[SPHINX_GROUND];
+    } else {
+        u8* sprite = esp_sprite(sphinx_sprites[SPHINX_PICTURE]);
+
+        if (sprite != NULL) {
+            recomp_hud_sprite_zoom(sprite, 0.0f);
+        }
+        sphinx_sprites[SPHINX_PICTURE] = -1;
+    }
+}
+
+// The sprites that are pieces of the map's own picture, zoomed by times, as much as the map is as it is drawn
+// (background.c, each frame it is), 1 for not.
+void widescreen_map_sprites(f32 times) {
+    u32 i;
+
+    for (i = 0; i < sizeof(sphinx_sprites) / sizeof(sphinx_sprites[0]); i++) {
+        u8* sprite = esp_sprite(sphinx_sprites[i]);
+
+        if (sprite != NULL) {
+            recomp_hud_sprite_zoom(sprite, times);
+        }
     }
 }
 

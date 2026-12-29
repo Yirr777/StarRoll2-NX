@@ -127,6 +127,7 @@ s32 recomp_bg_zoom_2d(void);
 s32 widescreen_current_overlay(void);
 f32 widescreen_scene_zoom(void);
 s32 widescreen_scene_centre(void);
+void widescreen_map_sprites(f32 times);
 // lib/mario-party-engine's src/model_ids.cpp: the map's cut handed to the camera last set up, and whether it cut.
 s32 mp_model_camera_backdrop(s32 panned);
 
@@ -396,7 +397,8 @@ static f32 top_edge(void) {
 // zoomed whole, its 3D with its picture (widescreen.c's zoomed_scenes: minigames, the boards' duels (0x3F-0x4A), Last 5
 // Turns (0x40), and past ZOOM_KEPT_LAST a board's ending, 0x4F and 0x50, a Bowser Space, 0x53, and Mini-Game Coaster's
 // worlds, 0x64-0x6C, whose maps zoomed alone slid out from under the 3D standing on them), has its map zoomed as much
-// as its 3D is (widescreen_scene_zoom), up to its widest, about the line it is (widescreen_scene_centre).
+// as its 3D is (widescreen_scene_zoom), up to its widest, about the line it is (widescreen_scene_centre). A sprite that is
+// a piece of the map's picture is zoomed with it (widescreen_map_sprites: Mystery Land's opening).
 #define ZOOM_KEPT_LAST 0x4C
 #define BOARDS_FIRST 0x3E
 #define BOARDS_LAST 0x4A
@@ -583,6 +585,7 @@ RECOMP_PATCH void func_80052B4C_5374C(Gfx** game_gfx, s32 arg1, u8 arg2) {
         s32 width = D_800CC208_CCE08->unk8 * TILE_WIDTH;
 
         zoom_to_fill(width, &left, &top, &scale);
+        widescreen_map_sprites(scale / D_800CC210_CCE10);
         cut_with_3d(left, top, scale, (D_800DF9C0_E05C0 & 0x10) != 0);
         board_back_view(gfx, left, top, scale, (D_800DF9C0_E05C0 & 0x10) != 0, width);
     }

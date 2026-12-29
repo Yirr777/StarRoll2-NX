@@ -716,6 +716,20 @@ func = "func_80102B58_361A48_name_55"
 before_vram = 0x80102B58
 text = "{ void widescreen_parade(uint8_t*, recomp_context*); recomp_context saved = *ctx; widescreen_parade(rdram, ctx); *ctx = saved; }"
 
+# Mystery Land's opening: the rising Sphinx and the block of ground in front of it zoomed with the map at 2D
+# Backgrounds' Zoom to Fill (patches/widescreen.c, widescreen_sphinx): the scene's two sprites' ids, at s2 + 4, once
+# func_80109C58_368B48_name_55 has made and placed them, and none as func_8010A2E0_3691D0_name_55 is about to remove the
+# Sphinx. The game's registers are kept around each call.
+[[patches.hook]]
+func = "func_80109C58_368B48_name_55"
+before_vram = 0x80109D78
+text = "{ void widescreen_sphinx(uint8_t*, recomp_context*); recomp_context saved = *ctx; ctx->r4 = ADD32(ctx->r18, 4); widescreen_sphinx(rdram, ctx); *ctx = saved; }"
+
+[[patches.hook]]
+func = "func_8010A2E0_3691D0_name_55"
+before_vram = 0x8010A49C
+text = "{ void widescreen_sphinx(uint8_t*, recomp_context*); recomp_context saved = *ctx; ctx->r4 = 0; widescreen_sphinx(rdram, ctx); *ctx = saved; }"
+
 # Bombs Away's Bloopers coming in and going past a wide window's edges (patches/widescreen.c, widescreen_blooper): their
 # homes and ends moved out as each one's frame function starts, each frame, before it copies them, and the sea widened
 # with them. The game's registers are kept.
