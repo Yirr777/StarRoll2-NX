@@ -2189,12 +2189,12 @@ void widescreen_parade(void) {
 // Mystery Land's opening (overlay 0x55), the Bowser Sphinx that rises at "Your objective this time...": two sprites over
 // the map (func_80109C58_368B48_name_55), the picture, 128x128, which moves up from y 224 to 96, and in front of it a
 // 160x88 block of the ground, in the middle from y 152 down, that hides the part of the picture still under the ground.
-// The block is a copy of the map's own pixels there, the foot of the temple's wall in its top rows, so at 4:3 it can't
-// be told from the map. At 2D Backgrounds' Zoom to Fill the map is zoomed (background.c's zoom_to_fill) and the two
-// were not: the block stood on it as a rectangle of finer ground with hard edges, the wall's foot a row of black dashes
-// along its top, and stayed after the picture had sunk again, which removes the picture alone. So the two are zoomed as
-// much as the map is drawn, about the same point, each time it is drawn (widescreen_map_sprites). The scene's 3D isn't,
-// as in every board's opening.
+// The block is a copy of the map's own pixels there, so at 4:3 it can't be told from the map but for a few dark pixels
+// along its uneven top, which the game's picture has: a row of short dashes on the ground, in the original too, kept.
+// At 2D Backgrounds' Zoom to Fill the map is zoomed (background.c's zoom_to_fill) and the two were not: the block stood
+// on it as a rectangle of finer ground with hard edges, and stayed after the picture had sunk again, which removes the
+// picture alone. So the two are zoomed as much as the map is drawn, about the same point, each time it is drawn
+// (widescreen_map_sprites). The scene's 3D isn't, as in every board's opening.
 //
 // us.toml's hooks call widescreen_sphinx with the scene's two sprites (the game's esp ids) once it has made and placed
 // them, and with NULL as it is about to remove the picture (func_8010A2E0_3691D0_name_55), whose memory another sprite
