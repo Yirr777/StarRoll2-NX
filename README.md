@@ -215,6 +215,11 @@ in the Mods list. The page in a browser loads no mods. How to make one, and what
 Thanks to [clintosfan](https://github.com/clintosfan) for testing it and reporting what they found, from split screens
 and scenes cut off at 4:3 in a wide window to flickering lights and a freeze on a black screen.
 
+The controller pictures in the button prompts (`switch/src/nx_controllers.h`) are based on "Switch Button Icons and
+Controls" and "GameCube Button Icons and Controls" by [Zacksly](https://zacksly.itch.io), licensed under
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). They were modified: logos and printed text removed, the
+GameCube A button recoloured, scaled down.
+
 ## License
 
 GPL-3.0 (`LICENSE`), as the recompilations it follows. The decomp in `lib/marioparty2` is its own project.

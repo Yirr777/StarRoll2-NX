@@ -42,6 +42,8 @@
 uint8_t *nx_game_rdram();          // nx_language.cpp
 std::string nx_prompts_wanted();   // nx_textures.cpp: "switch", "gamecube" or "" (the game's own)
 void nx_language_on_init(uint8_t *rdram, recomp_context *ctx); // nx_language.cpp
+void nx_images_add(std::vector<uint8_t>& rom);                   // nx_images.cpp
+void nx_images_poll(uint8_t *ram, const std::string& want);      // nx_images.cpp
 
 namespace {
     constexpr int GlyphW = 10, GlyphH = 12, GlyphBytes = GlyphW * GlyphH;
@@ -359,6 +361,7 @@ void nx_game_on_init(uint8_t *rdram, recomp_context *ctx) {
     }
     if (WidthTableRom + Widths <= rom.size())
         std::memcpy(us_widths, rom.data() + WidthTableRom, Widths);
+    nx_images_add(out);
     recomp::set_rom_contents(std::move(out));
     fonts = std::move(found);
 }
@@ -381,6 +384,7 @@ void nx_glyphs_poll() {
     if (fonts.empty())
         return;
     const std::string want = nx_prompts_wanted();
+    nx_images_poll(ram, want);
     bool ram_new = false;
     // The game holds one font at a time, and the buttons' sprite beside it: each is looked for, once a second, while
     // the RAM holds none of its kind.
