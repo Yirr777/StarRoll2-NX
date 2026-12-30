@@ -13,7 +13,7 @@ if (NOT NX_APP_NAME)
     set(NX_APP_NAME "Star Roll 2")
 endif()
 if (NOT NX_APP_VERSION)
-    set(NX_APP_VERSION "0.1.0") # Star Roll 2's own, the releases' tags (the upstream recomp's is in main.cpp)
+    set(NX_APP_VERSION "0.1.1") # Star Roll 2's own, the releases' tags (the upstream recomp's is in main.cpp)
 endif()
 # The GitHub repository whose releases the update check asks for (nx_update.cpp); empty turns the check off.
 if (NOT DEFINED NX_UPDATE_REPO)

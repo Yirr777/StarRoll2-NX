@@ -24,7 +24,7 @@ case "$(cd "$(dirname "$KEYS")" && pwd)" in
     "$ROOT"*) echo "build_forwarder.sh: keep the keys outside the repository" >&2; exit 1 ;;
 esac
 TITLE_ID=01FF4D5032520000
-VERSION=${VERSION:-0.1.0}
+VERSION=${VERSION:-0.1.1}
 ICON=${ICON:-}
 if [ -n "$ICON" ] && [ ! -f "$ICON" ]; then
     echo "build_forwarder.sh: ICON $ICON not found" >&2; exit 1
