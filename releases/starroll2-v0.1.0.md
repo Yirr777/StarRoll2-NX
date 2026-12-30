@@ -4,9 +4,10 @@ First release of Star Roll 2, a native recompilation of Mario Party 2 (N64) as N
 
 ## Features
 
-- **Native resolution in each mode:** 720p handheld, 1080p docked, in 16:9 widescreen.
+- **Native resolution in each mode:** 720p handheld, 1080p docked, in 16:9 widescreen, also when you dock or undock while playing.
 - **A steady 30 fps** (the game's own rate) by default: Framerate Auto picks the steadiest rate for the dock, the charger or the battery. 60 fps interpolation is optional (Framerate: Display).
-- **Nintendo Switch Online's N64 layout:** Pro Controller, Joy-Con in pairs or held sideways, and the original GameCube controller through Nintendo's adapter. Button prompts follow the controller.
+- **Nintendo Switch Online's N64 layout:** Pro Controller, Joy-Con in pairs or held sideways, and the original GameCube controller through Nintendo's adapter, with its rumble.
+- **Button prompts follow the controller of the player whose turn it is:** Switch buttons, or a GameCube controller's when that player holds one. They change in the messages, the board's menus, the minigame instructions, the pictures of the controller and the buttons on 3D models.
 - **Up to four players**, also in handheld mode. The system's controller screen opens when controllers change, or from Controls > Connect Controllers.
 - **German, French, Spanish and Italian** from the European ROM placed beside the North American one, with their letters with accents. Language: Auto follows the console.
 - **Power profiles like sys-clk's:** in handheld the GPU runs at 460.8 MHz on the battery and 768 MHz on a charger. Turn this off in Graphics > Faster GPU in Handheld.
@@ -36,5 +37,7 @@ Include `sd:/switch/starroll2/log.txt` and the newest file in `sd:/atmosphere/cr
 ## Credits
 
 Built on [Mario Party 2: Recompiled](https://github.com/n64hub/mario-party-2-recomp) by n64hub, with [N64Recomp](https://github.com/N64Recomp/N64Recomp), [N64ModernRuntime](https://github.com/N64Recomp/N64ModernRuntime), [RT64](https://github.com/rt64/rt64) and Mesa's NVK driver for Switch. See the README for the full list and licenses.
+
+Controller pictures based on "Switch Button Icons and Controls" and "GameCube Button Icons and Controls" by [Zacksly](https://zacksly.itch.io) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), modified.
 
 Mario Party is a trademark of Nintendo. This project is not affiliated with Nintendo or with n64hub.
