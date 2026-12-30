@@ -8,6 +8,7 @@ First release of Star Roll 2, a native recompilation of Mario Party 2 (N64) as N
 - **A steady 30 fps** (the game's own rate) by default: Framerate Auto picks the steadiest rate for the dock, the charger or the battery. 60 fps interpolation is optional (Framerate: Display).
 - **Nintendo Switch Online's N64 layout:** Pro Controller, Joy-Con in pairs or held sideways, and the original GameCube controller through Nintendo's adapter, with its rumble.
 - **Button prompts follow the controller of the player whose turn it is:** Switch buttons, or a GameCube controller's when that player holds one. They change in the messages, the board's menus, the minigame instructions, the pictures of the controller and the buttons on 3D models.
+- **A menu made for the Switch:** press **−** to pause the game and open it: Continue, Connect Controllers, Options and Quit Game. It is in the game's red, and in the game's language. In Options, L and R change tabs, X puts an option back to its default, and the buttons show as a Switch controller's.
 - **Up to four players**, also in handheld mode. The system's controller screen opens when controllers change, or from Controls > Connect Controllers.
 - **German, French, Spanish and Italian** from the European ROM placed beside the North American one, with their letters with accents. Language: Auto follows the console.
 - **Power profiles like sys-clk's:** in handheld the GPU runs at 460.8 MHz on the battery and 768 MHz on a charger. Turn this off in Graphics > Faster GPU in Handheld.
