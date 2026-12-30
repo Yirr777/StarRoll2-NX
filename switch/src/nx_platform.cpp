@@ -405,6 +405,16 @@ static void rotate_logs() {
 
 // The default window at the screen's native size: 1920x1080 docked, 1280x720 in handheld mode. RT64's Auto resolution
 // follows it, and its swapchain is made again when it changes (plume's getWindowSize reads nwindowGetDimensions).
+// The menus' title and colours (RecompFrontend's pause menu and theme): the HOME menu icon's red, its light top and
+// dark bottom.
+extern "C" const char *nx_app_name() { return NX_APP_NAME; }
+
+extern "C" void nx_menu_colours(uint8_t light[3], uint8_t dark[3]) {
+    static const uint8_t l[3] = { 251, 94, 63 }, d[3] = { 153, 25, 40 };
+    memcpy(light, l, 3);
+    memcpy(dark, d, 3);
+}
+
 // The size the picture is drawn at for the console's mode: plume's swap chain (getWindowSize) and the menus ask for it.
 static volatile u32 wanted_width = 1280, wanted_height = 720;
 
